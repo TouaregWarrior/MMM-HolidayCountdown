@@ -1,90 +1,109 @@
-//MMM-HolidayCountdown.js:
-
-/* Magic Mirror
- * Module: MMM-HolidayCountdown
- *
- * By TouaregWarrior
- * MIT Licensed.
+/* MagicMirror² - MMM-HolidayCountdown
+ * By TouaregWarrior - MIT Licensed.
+ * Version 2.0
  */
-
-
 Module.register("MMM-HolidayCountdown", {
     defaults: {
         include_today: false,
-        trips: [
-            { destination: "Tunisia", date: "2024-02-15" },
-            { destination: "Reighton Sands", date: "2023-11-01" },
-            // Add as many trips as you want here
-        ],
-        updateInterval: 1000 * 60 * 15  // Update every 15 minutes (in milliseconds)
+        trips: [],
+        updateInterval: 900000,
+        maxTrips: 4,
+        hideWhenEmpty: false,
+        emptyMessage: "No upcoming trips",
+        enableCountdownColors: false,
+        mediumDays: 14,
+        soonDays: 7,
+        mediumColor: "orange",
+        soonColor: "green"
     },
-
-    start: function () {
-        this.updateDom();  // Initial DOM update on load
-
-        // Schedule an update interval to recalculate the days and re-render
-        var self = this;
-        setInterval(function() {
-            self.updateDom();  // Re-render the module
-        }, this.config.updateInterval);
+    getStyles() {
+        return ["MMM-HolidayCountdown.css", "https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300&display=swap"];
     },
-
-    getDom: function () {
-        var wrapper = document.createElement("div");
-        wrapper.className = "holiday-countdown";  // Ensure this class name is correct
-
-        //var header = document.createElement("header");
-		// Use header from config if set, otherwise fall back to default
-		//header.innerHTML = this.config.header || this.defaults.header;
-		//wrapper.appendChild(header);
-
-        // Get the current date and zero out the time portion
-        var today = new Date();
-        today.setHours(0, 0, 0, 0);  // Set hours, minutes, seconds, and milliseconds to 0
-
-        // Filter trips to only include upcoming trips (date >= today)
-        var upcomingTrips = this.config.trips.filter(trip => {
-            var tripDate = new Date(trip.date);
-            tripDate.setHours(0, 0, 0, 0);  // Zero out time portion for the trip date
-            return tripDate >= today;
+    start() {
+        this.prepareTrips();
+        this.scheduleRefresh();
+    },
+    prepareTrips() {
+        this.validTrips = [];
+        if (!Array.isArray(this.config.trips)) {
+            Log.warn("[MMM-HolidayCountdown] trips must be an array");
+            return;
+        }
+        this.config.trips.forEach((trip, index) => {
+            const day = trip && this.parseDate(trip.date);
+            if (!trip || typeof trip.destination !== "string" || !trip.destination.trim() || !Number.isFinite(day)) {
+                Log.warn(`[MMM-HolidayCountdown] Ignoring invalid trip at index ${index}`);
+                return;
+            }
+            this.validTrips.push({ destination: trip.destination, day });
         });
-
-        // Sort trips by date (ascending order)
-        upcomingTrips.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-        // Limit to only the next 4 trips
-        var limitedTrips = upcomingTrips.slice(0, 4);
-
-        // Loop through the limited trips and display them
-        limitedTrips.forEach(trip => {
-            var tripElement = document.createElement("div");
-            tripElement.className = "trip";
-
-            // Create two separate divs for destination and days
-            var destinationElement = document.createElement("div");
-            destinationElement.className = "destination";
-            destinationElement.innerHTML = trip.destination;
-
-            var tripDate = new Date(trip.date);
-            tripDate.setHours(0, 0, 0, 0);  // Zero out time portion for the trip date
-
-            var daysRemaining = (Math.floor((tripDate - today) / (1000 * 60 * 60 * 24))) + Number(this.config.include_today);
-
-            var daysElement = document.createElement("div");
-            daysElement.className = "days";
-            daysElement.innerHTML = `${daysRemaining} days`;
-
-            // Append both elements to the tripElement
-            tripElement.appendChild(destinationElement);
-            tripElement.appendChild(daysElement);
-
-            wrapper.appendChild(tripElement);
-        });
-
-        return wrapper;  // Return the wrapper with the limited trips
+        this.validTrips.sort((a, b) => a.day - b.day);
     },
-
-    getStyles: function () {
-        return ["MMM-HolidayCountdown.css"];  // Ensure the CSS is being loaded
+    parseDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+        const date = new Date(value + "T00:00:00Z");
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return NaN;
+        return date.getTime() / 86400000;
+    },
+    todayDay(now = new Date()) {
+        return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+    },
+    upcoming(now = new Date()) {
+        const today = this.todayDay(now);
+        const limit = Number(this.config.maxTrips);
+        return this.validTrips.filter(trip => trip.day >= today).slice(0, Number.isInteger(limit) && limit > 0 ? limit : 4);
+    },
+    scheduleRefresh() {
+        clearTimeout(this.refreshTimer);
+        const now = new Date();
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const interval = Number(this.config.updateInterval);
+        const delay = Number.isFinite(interval) && interval >= 1000 ? interval : 900000;
+        this.refreshTimer = setTimeout(() => {
+            this.refresh();
+            this.scheduleRefresh();
+        }, Math.min(delay, midnight - now + 100, 2147483647));
+    },
+    refresh() {
+        if (this.config.hideWhenEmpty && !this.upcoming().length) this.hide(0);
+        else { this.show(0); this.updateDom(); }
+    },
+    notificationReceived(notification) {
+        if (notification === "DOM_OBJECTS_CREATED") this.refresh();
+    },
+    getDom() {
+        const wrapper = document.createElement("div");
+        wrapper.className = "holiday-countdown";
+        const now = new Date();
+        const today = this.todayDay(now);
+        const trips = this.upcoming(now);
+        if (!trips.length && !this.config.hideWhenEmpty) {
+            const message = document.createElement("div");
+            message.className = "empty-message";
+            message.textContent = String(this.config.emptyMessage ?? "No upcoming trips");
+            wrapper.appendChild(message);
+        }
+        trips.forEach(trip => {
+            const row = document.createElement("div");
+            row.className = "trip";
+            const destination = document.createElement("div");
+            destination.className = "destination";
+            destination.textContent = trip.destination;
+            const days = document.createElement("div");
+            days.className = "days";
+            const remaining = trip.day - today;
+            const count = remaining + Number(this.config.include_today === true);
+            days.textContent = remaining === 0 && !this.config.include_today ? "Today" : `${count} ${count === 1 ? "day" : "days"}`;
+            if (this.config.enableCountdownColors) {
+                const soon = Number(this.config.soonDays), medium = Number(this.config.mediumDays);
+                if (Number.isFinite(soon) && remaining <= soon) days.style.color = this.config.soonColor;
+                else if (Number.isFinite(medium) && remaining <= medium) days.style.color = this.config.mediumColor;
+            }
+            row.appendChild(destination);
+            row.appendChild(days);
+            wrapper.appendChild(row);
+        });
+        return wrapper;
     }
 });

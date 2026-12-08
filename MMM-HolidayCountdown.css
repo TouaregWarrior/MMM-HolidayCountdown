@@ -1,32 +1,30 @@
 .holiday-countdown {
-    font-family: 'Roboto Condensed', sans-serif;  /* Match font with other module */
-    font-weight: 300;  /* Adjust the weight to be consistent */
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 300;
     width: 100%;
-    text-align: left;  /* Ensure left alignment */
-}
-
-.holiday-countdown header {
-    font-size: 24px;
-    font-weight: normal;  
-    padding-bottom: 10px;
     text-align: left;
-    text-transform: none;  /* Ensure the text remains in mixed case */
 }
-
 .holiday-countdown .trip {
     display: flex;
     justify-content: space-between;
+    gap: 12px;
     font-size: 20px;
     padding: 3px 0;
-    line-height: 1.2em;
+    line-height: 1.2;
 }
-
 .holiday-countdown .destination {
     text-align: left;
-    flex-grow: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
-
 .holiday-countdown .days {
     text-align: right;
     white-space: nowrap;
+    flex-shrink: 0;
+}
+.holiday-countdown .empty-message {
+    font-size: 20px;
+    line-height: 1.2;
+    padding: 3px 0;
 }
