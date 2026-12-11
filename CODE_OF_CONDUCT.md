@@ -1,8 +1,9 @@
 # Code of Conduct
 
-## Our commitment
+## My commitment
 
-We aim to make participation in this project welcoming, respectful and free from harassment, regardless of background, identity, ability or experience.
+I aim to make participation in this project welcoming, respectful and free from harassment, regardless of background, identity, ability or experience.
+However.. I write these modules for my own use and only add in features that benefit me. Feel free to suggest improvements but if they don't serve me or my needs then there is a low probability that it will get included. 
 
 ## Expected behaviour
 

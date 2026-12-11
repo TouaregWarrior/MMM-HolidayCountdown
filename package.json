@@ -1,15 +1,28 @@
 {
   "name": "mmm-holidaycountdown",
   "version": "1.0.0",
-  "description": "",
+  "author": "TouaregWarrior",
+  "description": "Displays a countdown to upcoming holidays on MagicMirror².",
+  "keywords": [
+    "holiday",
+    "countdown",
+    "calendar",
+    "events"
+  ],
+  "license": "ISC",
+  "homepage": "https://github.com/TouaregWarrior/MMM-HolidayCountdown",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TouaregWarrior/MMM-HolidayCountdown.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TouaregWarrior/MMM-HolidayCountdown/issues"
+  },
   "main": "MMM-HolidayCountdown.js",
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.8.0",
