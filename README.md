@@ -1,117 +1,118 @@
 # MMM-HolidayCountdown
 
-A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module by TouaregWarrior that displays the number of days until your upcoming holidays and trips. Add as many trips as you like and the module will display the next four, automatically replacing past trips with the next upcoming ones.
+A [MagicMirror²](https://magicmirror.builders/) module by TouaregWarrior that shows how many days you have left until each holiday.
 
 ## Example
 
-![Screenshot](MMM-HolidayCountdown.png)
+![Holiday countdown with optional colours](MMM-HolidayCountdown.png)
 
 ## Features
 
-- Countdown in days to upcoming holidays and trips.
-- Configure as many trips as you like.
-- Automatically display the four soonest trips.
-- Automatically remove past trips from the display.
-- Optionally include the current day in the countdown.
-- Configurable display header.
+- Lists the nearest departures first and removes past trips at local midnight.
+- Keeps countdowns right-aligned when long destination names wrap.
+- Optionally highlights approaching holidays or hides the module between trips.
 
 ## Requirements
 
-- A working MagicMirror² installation.
+A working MagicMirror² installation. No API key or extra runtime packages are required. The module requests Roboto Condensed from Google Fonts and falls back to sans-serif if unavailable.
 
 ## Installation
 
-Run the following commands to install the module:
-
-```shell
+```sh
 cd ~/MagicMirror/modules
-git clone https://github.com/TouaregWarrior/MMM-HolidayCountdown.git
+git clone https://github.com/TouaregWarrior/MMM-HolidayCountdown
 ```
 
-Add the configuration below and restart MagicMirror².
+Add your trips to config.js and restart MagicMirror².
 
 ## Updating
 
-Run the following commands to update the module:
-
-```shell
+```sh
 cd ~/MagicMirror/modules/MMM-HolidayCountdown
 git pull
 ```
 
-Restart MagicMirror².
+Restart MagicMirror². If your PM2 process is called MagicMirror, run `pm2 restart MagicMirror`.
 
 ## Configuration
 
-To use this module, add the following configuration block to the modules array in the `config/config.js` file:
+Add the entry to the existing modules array in `config/config.js`. Replace the example date with your departure date.
 
 ```js
-{
-  module: "MMM-HolidayCountdown",
-  position: "top_right",
-  config: {
-    trips: [
-      { destination: "Amsterdam", date: "2027-06-12" }
-    ]
-  }
-},
+modules: [
+    {
+        module: "MMM-HolidayCountdown",
+        position: "top_left",
+        header: "Holidays",
+        config: {
+            trips: [{ destination: "Tunisia", date: "2027-06-12" }]
+        }
+    }
+]
 ```
-
-Add further entries to the `trips` array for each planned holiday. Dates should use the `YYYY-MM-DD` format. Only the four soonest trips are displayed, regardless of how many are configured.
 
 ## Configuration Options
 
-| Option | Description | Default |
-| --- | --- | --- |
-| `trips` | Required array of trips, each containing a `destination` and `date`. | Required |
-| `header` | Text to display as the module header. | Not specified |
-| `include_today` | Set to `true` to include the current day in the countdown, adding one day to the normal count. | `false` (default behaviour) |
+| Option | Default | Description |
+|---|---|---|
+| width | "450px" | Width including the header. Accepts positive pixel values such as 400 or "400px", capped at the available space. |
+| trips | [] | Each trip needs a destination and a valid YYYY-MM-DD date. Invalid entries are skipped. |
+| include_today | false | Adds one to each count. Departure day reads “1 day” instead of “Today”. |
+| updateInterval | 900000 | Refresh interval in milliseconds, minimum 1000. Also refreshes at local midnight. |
+| maxTrips | 4 | Maximum number of departures to show. Use a positive integer. |
+| hideWhenEmpty | false | Hide the entire module when no trips remain. |
+| emptyMessage | "No upcoming trips" | Message when the list is empty and visible. |
+| enableCountdownColors | false | Colour the counts using the thresholds below. |
+| mediumDays | 14 | Days remaining at which the medium colour starts. |
+| soonDays | 7 | Days remaining at which the soon colour takes priority. |
+| mediumColor | "orange" | CSS colour for approaching trips. |
+| soonColor | "green" | CSS colour for imminent trips. |
 
-### Trip fields
-
-| Field | Description |
-| --- | --- |
-| `destination` | Name of the holiday destination or trip. |
-| `date` | Trip date in `YYYY-MM-DD` format. |
+Both thresholds include the specified day and use actual days remaining, even when include_today is enabled.
 
 ### Full Configuration Example
 
 ```js
 {
-  module: "MMM-HolidayCountdown",
-  position: "top_right",
-  config: {
-    header: "Holiday Countdown",
-    include_today: true,
-    trips: [
-      { destination: "Amsterdam", date: "2027-06-12" },
-      { destination: "Reighton Sands", date: "2027-07-23" },
-      { destination: "Tunisia", date: "2027-09-10" },
-      { destination: "Seahouses", date: "2027-10-15" }
-    ]
-  }
+    module: "MMM-HolidayCountdown",
+    position: "top_left",
+    header: "Holidays",
+    config: {
+        width: "450px",
+        trips: [
+            { destination: "Reighton Sands", date: "2027-04-16" },
+            { destination: "Tunisia", date: "2027-06-12" }
+        ],
+        include_today: false,
+        updateInterval: 900000,
+        maxTrips: 4,
+        hideWhenEmpty: false,
+        emptyMessage: "No upcoming trips",
+        enableCountdownColors: false,
+        mediumDays: 14,
+        soonDays: 7,
+        mediumColor: "orange",
+        soonColor: "green"
+    }
 },
 ```
 
-Replace the example destinations and dates with your own trips.
+## Notifications
 
-## Troubleshooting
+The module listens for `DOM_OBJECTS_CREATED` to set initial visibility. It sends no notifications.
 
-| Issue | Suggested action |
-| --- | --- |
-| Module does not appear | Check the module directory name and configuration syntax, then restart MagicMirror². |
-| A trip is missing | Check that its date has not passed and that it is among the four soonest configured trips. |
-| Countdown differs by one day | Check the `include_today` setting. |
-| Changes do not appear | Save `config/config.js` and restart MagicMirror². |
+## Development
 
-## Project Information
+Run `npm ci` followed by `npm run lint` in the module directory. Use `npm run lint:fix` to apply automatic fixes.
 
-Visit the [GitHub repository](https://github.com/TouaregWarrior/MMM-HolidayCountdown) for project files, updates and issue reporting.
-
-## Support Development
-
-If you find this module useful, please consider buying me a coffee to support its continued development.
-
-All my MagicMirror modules are developed and maintained in my spare time. Your support is greatly appreciated.
+## Support
 
 [![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/touaregwarrior)
+
+## License
+
+[ISC](LICENSE)
+
+## Changelog
+
+[Release history](CHANGELOG.md)

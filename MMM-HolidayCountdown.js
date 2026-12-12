@@ -1,9 +1,10 @@
 /* MagicMirror² - MMM-HolidayCountdown
- * By TouaregWarrior - MIT Licensed.
- * Version 2.0
+ * By TouaregWarrior - ISC Licensed.
+ * Version 2.1.0
  */
 Module.register("MMM-HolidayCountdown", {
     defaults: {
+        width: "450px",
         include_today: false,
         trips: [],
         updateInterval: 900000,
@@ -74,6 +75,16 @@ Module.register("MMM-HolidayCountdown", {
     },
     getDom() {
         const wrapper = document.createElement("div");
+        const raw = String(this.config.width ?? "").trim();
+        const pixels = parseFloat(raw);
+        const width = /^\d+(?:\.\d+)?(?:px)?$/i.test(raw) && Number.isFinite(pixels) && pixels > 0
+            ? pixels + "px" : this.defaults.width;
+        const applyWidth = host => {
+            if (host) Object.assign(host.style, { width, maxWidth: "100%" });
+        };
+        applyWidth(wrapper);
+        applyWidth(document.getElementById(this.identifier));
+        requestAnimationFrame(() => applyWidth(wrapper.closest(".module")));
         wrapper.className = "holiday-countdown";
         const now = new Date();
         const today = this.todayDay(now);
