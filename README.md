@@ -113,7 +113,7 @@ Run `npm ci` followed by `npm run lint` in the module directory. Use `npm run li
 
 ## License
 
-[ISC](LICENSE)
+[MIT](LICENSE)
 
 ## Changelog
 
