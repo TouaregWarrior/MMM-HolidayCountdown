@@ -4,8 +4,6 @@ A [MagicMirror²](https://magicmirror.builders/) module by TouaregWarrior that s
 
 ## Example
 
-## Example
-
 ![screenshot](MMM-HolidayCountdown.png)
 
 ## Features
