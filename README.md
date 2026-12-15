@@ -39,16 +39,15 @@ Restart MagicMirror². If your PM2 process is called MagicMirror, run `pm2 resta
 Add the entry to the existing modules array in `config/config.js`. Replace the example date with your departure date.
 
 ```js
-modules: [
-    {
-        module: "MMM-HolidayCountdown",
-        position: "top_left",
-        header: "Holidays",
-        config: {
-            trips: [{ destination: "Tunisia", date: "2027-06-12" }]
-        }
-    }
-]
+  {
+      module: "MMM-HolidayCountdown",
+      position: "top_left",
+      header: "Holidays",
+      config: {
+          trips: [{ destination: "Tunisia", date: "2027-06-12" }]
+      }
+  },
+
 ```
 
 ## Configuration Options
@@ -96,14 +95,6 @@ Both thresholds include the specified day and use actual days remaining, even wh
     }
 },
 ```
-
-## Notifications
-
-The module listens for `DOM_OBJECTS_CREATED` to set initial visibility. It sends no notifications.
-
-## Development
-
-Run `npm ci` followed by `npm run lint` in the module directory. Use `npm run lint:fix` to apply automatic fixes.
 
 ## Support
 
